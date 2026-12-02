@@ -16,7 +16,7 @@ const int echoPin = D6;
 #define CM_TO_INCH 0.393701
 
 // Threshold in cm that determines if cat is present
-#define CAT_DETECTED_DISTANCE 10
+#define CAT_DETECTED_DISTANCE 20
 
 // Inactivity period before feeding session considered complete (in milliseconds) 
 #define INACTIVITY_PERIOD 10000
@@ -52,8 +52,8 @@ int detectCat() {
     delay(75); // Short delay between readings
   }
   float med = getMedian3(distances);
-  Serial.print("Median Distance: ");
-  Serial.println(med);
+  // Serial.print("Median Distance: ");
+  // Serial.println(med);
   if(med  < CAT_DETECTED_DISTANCE) {
     return 1;
   }

@@ -20,8 +20,8 @@ String getDateFromTimezone(String timezone);
 String parseTimeAPIResponse(String jsonResponse);
 
 // WiFi information
-String SSID = HOME_SSID;
-String PW = HOME_PW;
+String SSID = CHRISTY_HS_SSID;
+String PW = CHRISTY_HS_PW;
 
 WiFiClient client;
 
@@ -50,6 +50,7 @@ void wifiConnect() {
 void sendData(float ATE_g, int duration_s, int code) {
   while(WiFi.status() != WL_CONNECTED) {
     Serial.println("WiFi not connected, trying again in 30s");
+    delay(30000); // Wait for 30 seconds before retrying
   }
   if(WiFi.status() == WL_CONNECTED) {
     WiFiClientSecure client;
@@ -70,6 +71,7 @@ void sendData(float ATE_g, int duration_s, int code) {
     String jsonPayload;
     serializeJson(doc, jsonPayload);
 
+    Serial.println("Sending JSON payload: " + jsonPayload);
 
     if(https.begin(client, uploadURL)) {
         https.addHeader("X-Device-Token", uploadToken);

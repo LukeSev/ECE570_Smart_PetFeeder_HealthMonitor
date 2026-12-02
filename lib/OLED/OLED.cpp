@@ -1,6 +1,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <EEPROM.h>
 
 // Initialization Values
 #define SCREEN_WIDTH 128
@@ -22,9 +23,13 @@ Adafruit_SSD1306 oledScreen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, RESET_OLED);
 char* EVENT_REFILL = "REFILL";
 char* EVENT_ATE = "ATE";
 char* EVENT_LOW = "NO FOOD";
+char LAST_EVENT[30];
+int EVENT_MEMADDR = 0;
 
 void setupOLED() {
     Wire.begin(SDA, SCL);
+    EEPROM.begin(60);
+    EEPROM.get(EVENT_MEMADDR, LAST_EVENT);
 
     if (!oledScreen.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDR)) {
         Serial.println(F("SSD1306 allocation failed"));
@@ -34,7 +39,8 @@ void setupOLED() {
     oledScreen.setTextSize(1);
     oledScreen.setTextColor(SSD1306_WHITE);
     oledScreen.setCursor(0, 0);
-    oledScreen.println(F("OLED Initiated!"));
+    // oledScreen.println(F("OLED Initiated!"));
+    displayRecentOp(LAST_EVENT);
     oledScreen.display();
 }
 
@@ -52,8 +58,13 @@ void displayFeedingResults(float gramsEaten) {
 }
 
 void displayRecentOp(char *operation) {
+    memset(LAST_EVENT, 0, sizeof(LAST_EVENT));
+    snprintf(LAST_EVENT, sizeof(LAST_EVENT), "LAST EVENT: %s", operation);
+    EEPROM.put(EVENT_MEMADDR, LAST_EVENT);
+    EEPROM.commit();
+
     oledScreen.clearDisplay();
     oledScreen.setCursor(0,0);
-    oledScreen.println(operation);
+    oledScreen.println(LAST_EVENT);
     oledScreen.display();
 }

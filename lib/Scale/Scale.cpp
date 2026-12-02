@@ -30,16 +30,7 @@ float startingFoodWeight = 0.0;
 void setupScale() {
     scale.begin(DOUT, SCK);
     scale.set_scale(CONV_FACTOR);
-    // scale.set_offset(OFFSET);
-
-    // Serial.println("\n=== HX711 Calibration ===");
-    // Serial.println("Remove all weight from the scale.");
-    // Serial.println("Send any character to tare...");
-    // while (!Serial.available()) { delay(10); }
-    // while (Serial.available()) Serial.read();
-    // delay(10000);
-
-    // scale.tare(20);      // average 20 readings for the offset
+    
     scale.set_offset(FOODBOWL_OFFSET);
     Serial.print("Offset set: ");
     Serial.println(scale.get_offset());
@@ -49,7 +40,6 @@ void setupScale() {
 // Only use once, to determine OFFSET and CONV_FACTOR
 void calibrateScale() {
     scale.begin(DOUT,SCK);
-    // Serial.begin(9600);
 
     Serial.println("\n=== HX711 Calibration ===");
     Serial.println("Remove all weight from the scale.");
