@@ -87,7 +87,7 @@ void loop() {
 
   // Check if system should be on or off more often than the polling period
   if(now - lastPoll < POLLING_PERIOD) {
-    // Check if power or refill button is pressed
+    // Wait until next polling period
     return; 
   } 
   lastPoll = now;

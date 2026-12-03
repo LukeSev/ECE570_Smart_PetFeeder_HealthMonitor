@@ -17,19 +17,25 @@ void setupOLED();
 void displayRecentOp(char *operation);
 void displayFeedingResults(float gramsEaten);
 void displayFloat(float f);
+void saveLastEvent(char *operation);
+bool loadLastEvent(char *lastEvent);
 
 Adafruit_SSD1306 oledScreen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, RESET_OLED);
 
 char* EVENT_REFILL = "REFILL";
 char* EVENT_ATE = "ATE";
 char* EVENT_LOW = "NO FOOD";
-char LAST_EVENT[30];
-int EVENT_MEMADDR = 0;
+
+// EEPROM Values for storing/loading last event
+const int EVENT_MAXSIZE = 30; // Maximum size of the event string
+const int MAGIC_MEMADDR = 0;      // Address to store the magic number
+const int MAGIC_NUMBER = 0x5A;    // Magic number to indicate that the EEPROM has been initialized
+const int EVENT_MEMADDR = 1;      // Where the actual event string will be stored in EEPROM
+const int EEPROM_SIZE = EVENT_MEMADDR + EVENT_MAXSIZE; // Total size of EEPROM needed
 
 void setupOLED() {
     Wire.begin(SDA, SCL);
-    EEPROM.begin(60);
-    EEPROM.get(EVENT_MEMADDR, LAST_EVENT);
+    EEPROM.begin(EEPROM_SIZE); // Initialize EEPROM with the required size
 
     if (!oledScreen.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDR)) {
         Serial.println(F("SSD1306 allocation failed"));
@@ -39,9 +45,10 @@ void setupOLED() {
     oledScreen.setTextSize(1);
     oledScreen.setTextColor(SSD1306_WHITE);
     oledScreen.setCursor(0, 0);
-    // oledScreen.println(F("OLED Initiated!"));
-    displayRecentOp(LAST_EVENT);
-    oledScreen.display();
+    char lastEvent[EVENT_MAXSIZE];
+    if(loadLastEvent(lastEvent)) {
+        displayRecentOp(lastEvent);
+    }
 }
 
 void displayFloat(float f) {
@@ -58,13 +65,41 @@ void displayFeedingResults(float gramsEaten) {
 }
 
 void displayRecentOp(char *operation) {
-    memset(LAST_EVENT, 0, sizeof(LAST_EVENT));
-    snprintf(LAST_EVENT, sizeof(LAST_EVENT), "LAST EVENT: %s", operation);
-    EEPROM.put(EVENT_MEMADDR, LAST_EVENT);
-    EEPROM.commit();
-
     oledScreen.clearDisplay();
     oledScreen.setCursor(0,0);
-    oledScreen.println(LAST_EVENT);
+    oledScreen.setTextSize(1);
+    oledScreen.println("LAST EVENT:");
+    oledScreen.setCursor(0, 20);
+    oledScreen.setTextSize(2);
+    oledScreen.println(operation);
     oledScreen.display();
+    saveLastEvent(operation);
+}
+
+void saveLastEvent(char *operation) {
+    char buffer[EVENT_MAXSIZE];
+    strncpy(buffer, operation, EVENT_MAXSIZE - 1);
+    buffer[EVENT_MAXSIZE - 1] = '\0'; // Ensure null termination
+
+    // Don't write anything if the event is the same as the last one
+    if(EEPROM.read(MAGIC_MEMADDR) == MAGIC_NUMBER) {
+        char lastEvent[EVENT_MAXSIZE];
+        EEPROM.get(EVENT_MEMADDR, lastEvent);
+        lastEvent[EVENT_MAXSIZE - 1] = '\0'; // Ensure null termination
+        if(strcmp(lastEvent, buffer) == 0) return; // No need to write if the event is the same
+    }
+
+    EEPROM.write(MAGIC_MEMADDR, MAGIC_NUMBER); // Write the magic number to indicate initialization
+    EEPROM.put(EVENT_MEMADDR, buffer);
+    if(!EEPROM.commit()) {
+        Serial.println("Failed to commit EEPROM changes!");
+    }
+}
+
+// Returns true if the last event was successfully loaded, false otherwise
+bool loadLastEvent(char *lastEvent) {
+    if(EEPROM.read(MAGIC_MEMADDR) != MAGIC_NUMBER) return false; // EEPROM not initialized
+    EEPROM.get(EVENT_MEMADDR, *(char (*)[EVENT_MAXSIZE])lastEvent);
+    lastEvent[EVENT_MAXSIZE - 1] = '\0'; // Ensure null termination
+    return true;
 }

@@ -22,6 +22,8 @@ String parseTimeAPIResponse(String jsonResponse);
 // WiFi information
 String SSID = CHRISTY_HS_SSID;
 String PW = CHRISTY_HS_PW;
+// String SSID = HOME_SSID;
+// String PW = HOME_PW;
 
 WiFiClient client;
 
@@ -56,11 +58,6 @@ void sendData(float ATE_g, int duration_s, int code) {
     WiFiClientSecure client;
     client.setInsecure(); // Disable SSL certificate verification
     HTTPClient https;
-
-
-    // String query = "ATE_g=" + String(ATE_g) + "&duration_s=" + String(duration_s) + "&code=" + String(code);
-    // String fullURL = uploadURL + query;    // Use this for unencoded query
-    // Serial.println("Sending data: " + fullURL);
     
     // Craft JSON payload
     JsonDocument doc;
@@ -128,15 +125,3 @@ String getDateFromTimezone(String timezone) {
   }
   return "2025-12-08%2012:00:32"; // Placeholder date
 }
-
-// String parseTimeAPIResponse(String jsonResponse) {
-//   DynamicJsonDocument doc(1024);
-//   deserializeJson(doc, jsonResponse);
-//   String dateTimeRaw = doc["dateTime"];
-//   size_t pos = dateTimeRaw.indexOf('.');
-//   String dateTimeFixed = dateTimeRaw.substring(0, pos);
-//   pos = dateTimeFixed.indexOf('T');
-//   dateTimeFixed.replace("T", "%20");
-//   // Serial.println("FIXED: " + dateTimeFixed);
-//   return dateTimeFixed;
-// }
